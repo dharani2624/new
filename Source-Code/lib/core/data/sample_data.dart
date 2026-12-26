@@ -8,6 +8,9 @@ class ServiceItem {
   final String description;
   final IconData icon;
   final Color color;
+  final String processingTime;
+  final String fee;
+  final List<String> requiredDocuments;
 
   const ServiceItem({
     required this.id,
@@ -17,6 +20,9 @@ class ServiceItem {
     required this.description,
     required this.icon,
     required this.color,
+    this.processingTime = '5–7 working days',
+    this.fee = 'Nominal fee applies',
+    this.requiredDocuments = const ['Valid Government ID', 'Address Proof'],
   });
 }
 
@@ -61,58 +67,114 @@ class SampleData {
 
   static const List<ServiceItem> services = [
     ServiceItem(
+      id: 'birth',
+      title: 'Birth Certificate',
+      category: 'Certificates',
+      department: 'Civil Registry',
+      description: 'Apply for a new birth certificate or download a certified copy.',
+      icon: Icons.child_care_outlined,
+      color: Color(0xFF4F46E5),
+      processingTime: '3–5 working days',
+      fee: 'Free within 21 days',
+      requiredDocuments: [
+        'Hospital Birth Record',
+        'Parents’ Valid ID Proof',
+        'Residential Address Proof',
+      ],
+    ),
+    ServiceItem(
+      id: 'death',
+      title: 'Death Certificate',
+      category: 'Certificates',
+      department: 'Civil Registry',
+      description: 'Register a death record and obtain an official municipal certificate.',
+      icon: Icons.assignment_outlined,
+      color: Color(0xFF475569),
+      processingTime: '3–5 working days',
+      fee: 'Free within 21 days',
+      requiredDocuments: [
+        'Medical Cause of Death Certificate',
+        'Deceased ID Proof',
+        'Applicant ID Proof',
+      ],
+    ),
+    ServiceItem(
       id: 'tax',
       title: 'Property Tax',
       category: 'Payments',
       department: 'Revenue Dept.',
-      description: 'View assessments, calculate dues, and pay online.',
+      description: 'View property assessments, calculate dues, and pay tax online.',
       icon: Icons.account_balance_outlined,
       color: Color(0xFF0F3460),
+      processingTime: 'Instant receipt',
+      fee: 'Based on property valuation',
+      requiredDocuments: [
+        'Property Assessment Number',
+        'Previous Tax Receipt (if any)',
+      ],
     ),
     ServiceItem(
       id: 'water',
-      title: 'Water & Drainage',
+      title: 'Water Supply',
       category: 'Utilities',
       department: 'Public Works',
-      description: 'New connections, billing info, and leak reporting.',
+      description: 'Request new water connections, check billing, or report leaks.',
       icon: Icons.water_drop_outlined,
       color: Color(0xFF0284C7),
+      processingTime: '7–10 working days',
+      fee: 'Standard connection charges',
+      requiredDocuments: [
+        'Property Ownership Proof',
+        'Latest Property Tax Receipt',
+        'Applicant ID Proof',
+      ],
     ),
     ServiceItem(
-      id: 'waste',
-      title: 'Waste Management',
+      id: 'sanitation',
+      title: 'Sanitation',
       category: 'Sanitation',
       department: 'Health & Sanitation',
-      description: 'Door-to-door pickup schedules and recycling points.',
+      description: 'Garbage pickup schedules, street cleaning, and waste complaints.',
       icon: Icons.recycling_outlined,
       color: Color(0xFF0D9488),
+      processingTime: '24–48 hours',
+      fee: 'No service fee',
+      requiredDocuments: [
+        'Ward Number / Street Address',
+        'Brief Issue Description (for complaints)',
+      ],
     ),
     ServiceItem(
-      id: 'birth',
-      title: 'Birth & Death Cert.',
-      category: 'Certificates',
-      department: 'Civil Registry',
-      description: 'Apply for official certificates and track status.',
-      icon: Icons.description_outlined,
-      color: Color(0xFF4F46E5),
-    ),
-    ServiceItem(
-      id: 'lights',
-      title: 'Street Lights',
-      category: 'Utilities',
-      department: 'Electrical Wing',
-      description: 'Report faulty street lights in your ward.',
-      icon: Icons.lightbulb_outline,
-      color: Color(0xFFD97706),
-    ),
-    ServiceItem(
-      id: 'permits',
-      title: 'Building Permits',
-      category: 'Certificates',
+      id: 'building',
+      title: 'Building Permission',
+      category: 'Permissions',
       department: 'Town Planning',
-      description: 'Plan approvals, zoning rules, and permit renewals.',
+      description: 'Apply for residential or commercial construction plan approvals.',
       icon: Icons.apartment_outlined,
       color: Color(0xFF7C3AED),
+      processingTime: '15–30 working days',
+      fee: 'Calculated by built-up area',
+      requiredDocuments: [
+        'Approved Site Plan & Blueprint',
+        'Land Ownership Deed',
+        'No Objection Certificates (NOC)',
+      ],
+    ),
+    ServiceItem(
+      id: 'trade',
+      title: 'Trade Licence',
+      category: 'Permissions',
+      department: 'Licensing Wing',
+      description: 'Register a new business trade licence or renew an existing one.',
+      icon: Icons.storefront_outlined,
+      color: Color(0xFFD97706),
+      processingTime: '7–14 working days',
+      fee: 'Based on business category',
+      requiredDocuments: [
+        'Business Address Proof / Lease Deed',
+        'Applicant ID & PAN',
+        'Fire / Health NOC (if applicable)',
+      ],
     ),
   ];
 

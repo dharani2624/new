@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/data/sample_data.dart';
 import '../../../shared/widgets/service_card.dart';
+import 'service_detail_screen.dart';
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({super.key});
@@ -15,11 +16,21 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   static const _categories = [
     'All',
+    'Certificates',
     'Payments',
     'Utilities',
     'Sanitation',
-    'Certificates',
+    'Permissions',
   ];
+
+  void _openService(ServiceItem service) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ServiceDetailScreen(service: service),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +82,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
               padding: const EdgeInsets.all(16),
               itemCount: filtered.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) => ServiceCard(
-                service: filtered[index],
-                onTap: () {},
-              ),
+              itemBuilder: (context, index) {
+                final service = filtered[index];
+                return ServiceCard(
+                  service: service,
+                  onTap: () => _openService(service),
+                );
+              },
             ),
           ),
         ],
