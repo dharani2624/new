@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/services/quiz_result_service.dart';
 
 enum QuizDifficulty { easy, medium, difficult }
 
@@ -25,6 +26,8 @@ class QuizScreen extends StatefulWidget {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
+  final _resultService = QuizResultService();
+
   static const Map<QuizDifficulty, List<_QuizQuestion>> _bank = {
     QuizDifficulty.easy: [
       _QuizQuestion(
@@ -37,10 +40,12 @@ class _QuizScreenState extends State<QuizScreen> {
         question: 'What is India’s single 24x7 national emergency number?',
         options: ['112', '199', '155'],
         correctIndex: 0,
-        explanation: '112 is the integrated national emergency response helpline.',
+        explanation:
+            '112 is the integrated national emergency response helpline.',
       ),
       _QuizQuestion(
-        question: 'Which department typically handles birth and death certificates?',
+        question:
+            'Which department typically handles birth and death certificates?',
         options: ['Civil Registry', 'Town Planning', 'Electrical Wing'],
         correctIndex: 0,
         explanation: 'The Civil Registry records births and deaths officially.',
@@ -48,7 +53,8 @@ class _QuizScreenState extends State<QuizScreen> {
     ],
     QuizDifficulty.medium: [
       _QuizQuestion(
-        question: 'Which document is usually needed to check online property tax dues?',
+        question:
+            'Which document is usually needed to check online property tax dues?',
         options: [
           'Property Assessment / Holding Number',
           'Driving Licence',
@@ -79,7 +85,8 @@ class _QuizScreenState extends State<QuizScreen> {
     ],
     QuizDifficulty.difficult: [
       _QuizQuestion(
-        question: 'When applying for a municipal trade licence, which is typically required?',
+        question:
+            'When applying for a municipal trade licence, which is typically required?',
         options: [
           'Business premises proof / lease deed',
           'School transfer certificate',
@@ -90,7 +97,8 @@ class _QuizScreenState extends State<QuizScreen> {
             'Municipalities verify the commercial premises and applicable NOCs.',
       ),
       _QuizQuestion(
-        question: 'Who prepares the architectural drawings submitted for building approval?',
+        question:
+            'Who prepares the architectural drawings submitted for building approval?',
         options: [
           'A registered architect / licensed engineer',
           'Any neighbor',
@@ -101,7 +109,8 @@ class _QuizScreenState extends State<QuizScreen> {
             'Approved drawings must meet local building bylaws and safety standards.',
       ),
       _QuizQuestion(
-        question: 'Why should citizens verify exact fees and timelines on official portals?',
+        question:
+            'Why should citizens verify exact fees and timelines on official portals?',
         options: [
           'Rules and fees vary by state and municipality',
           'Fees are always identical worldwide',
@@ -118,6 +127,7 @@ class _QuizScreenState extends State<QuizScreen> {
   int _currentIndex = 0;
   int _score = 0;
   int? _selectedOption;
+  List<int?> _answers = [];
   bool _finished = false;
 
   String _labelFor(QuizDifficulty level) {
@@ -143,11 +153,13 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _startLevel(QuizDifficulty level) {
+    final total = _bank[level]!.length;
     setState(() {
       _selectedLevel = level;
       _currentIndex = 0;
       _score = 0;
       _selectedOption = null;
+      _answers = List<int?>.filled(total, null);
       _finished = false;
     });
   }
@@ -157,22 +169,124 @@ class _QuizScreenState extends State<QuizScreen> {
     final questions = _bank[_selectedLevel!]!;
     setState(() {
       _selectedOption = index;
+      _answers[_currentIndex] = index;
       if (index == questions[_currentIndex].correctIndex) {
         _score++;
       }
     });
   }
 
-  void _nextQuestion() {
+  Future<void> _nextQuestion() async {
     final questions = _bank[_selectedLevel!]!;
-    setState(() {
-      if (_currentIndex < questions.length - 1) {
+    if (_currentIndex < questions.length - 1) {
+      setState(() {
         _currentIndex++;
         _selectedOption = null;
-      } else {
-        _finished = true;
-      }
-    });
+      });
+    } else {
+      final total = questions.length;
+      await _resultService.saveResult(
+        QuizResult(
+          difficulty: _labelFor(_selectedLevel!),
+          score: _score,
+          total: total,
+          incorrect: total - _score,
+          dateIso: DateTime.now().toIso8601String(),
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _finished = true);
+    }
+  }
+
+  Future<void> _showPreviousResults() async {
+    final results = await _resultService.getResults();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.55,
+        minChildSize: 0.35,
+        maxChildSize: 0.85,
+        builder: (_, scrollController) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Previous Quiz Results',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  if (results.isNotEmpty)
+                    TextButton(
+                      onPressed: () async {
+                        await _resultService.clearResults();
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                      child: const Text('Clear'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: results.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No previous quiz results yet.\nComplete a quiz to see your history here.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppTheme.textSecondary),
+                        ),
+                      )
+                    : ListView.separated(
+                        controller: scrollController,
+                        itemCount: results.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (_, index) {
+                          final r = results[index];
+                          final dateLabel = r.dateIso.length >= 10
+                              ? r.dateIso.substring(0, 10)
+                              : r.dateIso;
+                          return Card(
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor:
+                                    AppTheme.civicBlue.withOpacity(0.12),
+                                child: Text(
+                                  '${r.score}/${r.total}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.civicBlue,
+                                  ),
+                                ),
+                              ),
+                              title: Text(
+                                '${r.difficulty} Level',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                'Correct: ${r.score}  •  Incorrect: ${r.incorrect}  •  $dateLabel',
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -185,6 +299,11 @@ class _QuizScreenState extends State<QuizScreen> {
               : 'Quiz • ${_labelFor(_selectedLevel!)}',
         ),
         actions: [
+          IconButton(
+            tooltip: 'Previous Results',
+            icon: const Icon(Icons.history_rounded),
+            onPressed: _showPreviousResults,
+          ),
           if (_selectedLevel != null)
             IconButton(
               tooltip: 'Change Level',
@@ -243,6 +362,12 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
           );
         }),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _showPreviousResults,
+          icon: const Icon(Icons.history_rounded, size: 18),
+          label: const Text('View Previous Results'),
+        ),
       ],
     );
   }
@@ -403,51 +528,193 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildSummary(BuildContext context) {
-    final total = _bank[_selectedLevel!]!.length;
-    return Center(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.emoji_events_outlined,
-                size: 56,
-                color: AppTheme.accentTeal,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                '${_labelFor(_selectedLevel!)} Level Completed!',
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'You scored $_score out of $total',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppTheme.civicBlue,
+    final questions = _bank[_selectedLevel!]!;
+    final total = questions.length;
+    final incorrect = total - _score;
+
+    return ListView(
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.emoji_events_outlined,
+                  size: 50,
+                  color: AppTheme.accentTeal,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '${_labelFor(_selectedLevel!)} Level Results',
+                  style: Theme.of(context).textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    _ResultStat(
+                      label: 'Total Score',
+                      value: '$_score/$total',
+                      color: AppTheme.primaryNavy,
                     ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => _startLevel(_selectedLevel!),
-                  icon: const Icon(Icons.replay_rounded, size: 18),
-                  label: const Text('Retry Level'),
+                    const SizedBox(width: 8),
+                    _ResultStat(
+                      label: 'Correct',
+                      value: '$_score',
+                      color: AppTheme.accentTeal,
+                    ),
+                    const SizedBox(width: 8),
+                    _ResultStat(
+                      label: 'Incorrect',
+                      value: '$incorrect',
+                      color: AppTheme.emergencyRed,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => setState(() => _selectedLevel = null),
-                  child: const Text('Choose Another Level'),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Answer Review & Explanations',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 10),
+        ...List.generate(total, (i) {
+          final q = questions[i];
+          final userIdx = _answers[i];
+          final isCorrect = userIdx == q.correctIndex;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          isCorrect
+                              ? Icons.check_circle_outline
+                              : Icons.cancel_outlined,
+                          size: 20,
+                          color: isCorrect
+                              ? AppTheme.accentTeal
+                              : AppTheme.emergencyRed,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Q${i + 1}. ${q.question}',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Correct answer: ${q.options[q.correctIndex]}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.accentTeal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (!isCorrect && userIdx != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Your answer: ${q.options[userIdx]}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.emergencyRed,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Text(
+                      q.explanation,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () => _startLevel(_selectedLevel!),
+            icon: const Icon(Icons.replay_rounded, size: 18),
+            label: const Text('Retry Level'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _showPreviousResults,
+            icon: const Icon(Icons.history_rounded, size: 18),
+            label: const Text('Previous Results'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: () => setState(() => _selectedLevel = null),
+          child: const Text('Choose Another Level'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ResultStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _ResultStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );
