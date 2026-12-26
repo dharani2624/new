@@ -60,6 +60,15 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.person_add_alt_1_outlined,
+                      color: AppTheme.primaryNavy),
+                  title: const Text('Register New Account'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.register),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.report_problem_outlined,
                       color: AppTheme.civicBlue),
                   title: const Text('Submit a Grievance'),
