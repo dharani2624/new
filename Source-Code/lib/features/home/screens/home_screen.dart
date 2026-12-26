@@ -4,8 +4,8 @@ import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/data/sample_data.dart';
 import '../../../shared/widgets/notice_card.dart';
-import '../../../shared/widgets/quick_stat_tile.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../../shared/widgets/service_card.dart';
 import '../../contacts/screens/contacts_screen.dart';
 import '../../notices/screens/notices_screen.dart';
 import '../../services/screens/services_screen.dart';
@@ -30,6 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _DashboardTab(
         onViewServices: () => _onTabSelected(1),
         onViewNotices: () => _onTabSelected(2),
+        onViewContacts: () => _onTabSelected(3),
       ),
       const ServicesScreen(),
       const NoticesScreen(),
@@ -68,39 +69,65 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _DashboardTab extends StatelessWidget {
+class _DashboardTab extends StatefulWidget {
   final VoidCallback onViewServices;
   final VoidCallback onViewNotices;
+  final VoidCallback onViewContacts;
 
   const _DashboardTab({
     required this.onViewServices,
     required this.onViewNotices,
+    required this.onViewContacts,
   });
 
   @override
+  State<_DashboardTab> createState() => _DashboardTabState();
+}
+
+class _DashboardTabState extends State<_DashboardTab> {
+  String _searchQuery = '';
+
+  static const _categories = [
+    ('Payments', Icons.account_balance_wallet_outlined, Color(0xFF0F3460)),
+    ('Utilities', Icons.water_drop_outlined, Color(0xFF0284C7)),
+    ('Sanitation', Icons.recycling_outlined, Color(0xFF0D9488)),
+    ('Certificates', Icons.description_outlined, Color(0xFF4F46E5)),
+  ];
+
+  @override
   Widget build(BuildContext context) {
+    final matchingServices = _searchQuery.trim().isEmpty
+        ? SampleData.services.take(3).toList()
+        : SampleData.services
+            .where((s) =>
+                s.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                s.department
+                    .toLowerCase()
+                    .contains(_searchQuery.toLowerCase()) ||
+                s.category.toLowerCase().contains(_searchQuery.toLowerCase()))
+            .toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Row(
           children: [
-            Icon(Icons.location_city_outlined, size: 22),
+            Icon(Icons.location_city_rounded, size: 22),
             SizedBox(width: 10),
             Text(AppConstants.appName),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Report an issue',
-            icon: const Icon(Icons.report_problem_outlined),
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.complaints),
+            tooltip: 'Public Notices',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: widget.onViewNotices,
           ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Hero civic banner
+          // Welcome message hero banner
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -114,23 +141,15 @@ class _DashboardTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.16),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    AppConstants.domain,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                const Text(
+                  'Good Day, Citizen',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 4),
                 const Text(
                   'Welcome to Urbania',
                   style: TextStyle(
@@ -139,9 +158,9 @@ class _DashboardTab extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 const Text(
-                  'Access municipal services, public notices, and helplines in one place.',
+                  'Find municipal services, stay updated on civic notices, and reach ward helplines.',
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 13.5,
@@ -149,122 +168,232 @@ class _DashboardTab extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () =>
-                      Navigator.pushNamed(context, AppRoutes.complaints),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppTheme.primaryNavy,
+                // Search bar inside hero header
+                TextField(
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  style: const TextStyle(color: AppTheme.textPrimary),
+                  decoration: InputDecoration(
+                    hintText: 'Search services, departments...',
+                    hintStyle: const TextStyle(color: AppTheme.textSecondary),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppTheme.primaryNavy,
+                    ),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () =>
+                                setState(() => _searchQuery = ''),
+                          )
+                        : null,
+                    fillColor: Colors.white,
+                    filled: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
-                  icon: const Icon(Icons.edit_note_rounded, size: 20),
-                  label: const Text('Submit a Grievance'),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
 
-          // Quick civic stats
-          const Row(
+          // Quick access options
+          const SectionHeader(title: 'Quick Access'),
+          const SizedBox(height: 12),
+          Row(
             children: [
-              QuickStatTile(
-                icon: Icons.miscellaneous_services_outlined,
-                value: '6+',
-                label: 'Services',
+              _QuickActionButton(
+                icon: Icons.report_problem_outlined,
+                label: 'Report\nIssue',
+                color: AppTheme.emergencyRed,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.complaints),
+              ),
+              const SizedBox(width: 10),
+              _QuickActionButton(
+                icon: Icons.receipt_long_outlined,
+                label: 'Pay\nTax',
                 color: AppTheme.primaryNavy,
+                onTap: widget.onViewServices,
               ),
-              SizedBox(width: 10),
-              QuickStatTile(
+              const SizedBox(width: 10),
+              _QuickActionButton(
                 icon: Icons.campaign_outlined,
-                value: '3',
-                label: 'Notices',
+                label: 'Civic\nNotices',
                 color: AppTheme.alertAmber,
+                onTap: widget.onViewNotices,
               ),
-              SizedBox(width: 10),
-              QuickStatTile(
+              const SizedBox(width: 10),
+              _QuickActionButton(
                 icon: Icons.support_agent_outlined,
-                value: '24/7',
-                label: 'Helpline',
+                label: 'Help\nLines',
                 color: AppTheme.accentTeal,
+                onTap: widget.onViewContacts,
               ),
             ],
           ),
           const SizedBox(height: 22),
 
-          // Quick access services grid
+          // Municipality service categories
           SectionHeader(
-            title: 'Municipal Services',
+            title: 'Service Categories',
             actionLabel: 'View All',
-            onAction: onViewServices,
+            onAction: widget.onViewServices,
           ),
           const SizedBox(height: 12),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: 4,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 1.35,
-            ),
-            itemBuilder: (context, index) {
-              final service = SampleData.services[index];
-              return Card(
-                child: InkWell(
-                  onTap: onViewServices,
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                final (label, icon, color) = _categories[index];
+                return InkWell(
+                  onTap: widget.onViewServices,
                   borderRadius: BorderRadius.circular(14),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
+                  child: Container(
+                    width: 102,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.cardBorder),
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: service.color.withOpacity(0.1),
+                            color: color.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child:
-                              Icon(service.icon, color: service.color, size: 22),
+                          child: Icon(icon, color: color, size: 22),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
                         Text(
-                          service.title,
+                          label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          service.department,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(fontSize: 12),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textPrimary,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
           const SizedBox(height: 22),
 
-          // Latest public notice
+          // Important announcements
           SectionHeader(
-            title: 'Latest Notice',
+            title: 'Important Announcements',
             actionLabel: 'See All',
-            onAction: onViewNotices,
+            onAction: widget.onViewNotices,
           ),
           const SizedBox(height: 12),
-          NoticeCard(notice: SampleData.notices.first),
+          ...SampleData.notices.take(2).map(
+                (notice) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: NoticeCard(notice: notice),
+                ),
+              ),
           const SizedBox(height: 12),
+
+          // Frequently used services (or search results)
+          SectionHeader(
+            title: _searchQuery.trim().isEmpty
+                ? 'Frequently Used Services'
+                : 'Search Results',
+            actionLabel: 'All Services',
+            onAction: widget.onViewServices,
+          ),
+          const SizedBox(height: 12),
+          if (matchingServices.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Center(
+                  child: Text('No matching services found.'),
+                ),
+              ),
+            )
+          else
+            ...matchingServices.map(
+              (service) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ServiceCard(
+                  service: service,
+                  onTap: widget.onViewServices,
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _QuickActionButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Card(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: color, size: 20),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
