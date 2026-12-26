@@ -413,7 +413,7 @@ class _DashboardTabState extends State<_DashboardTab> {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 92,
+            height: 102,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _categories.length,
@@ -424,8 +424,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                   onTap: widget.onViewServices,
                   borderRadius: BorderRadius.circular(14),
                   child: Container(
-                    width: 102,
-                    padding: const EdgeInsets.all(12),
+                    width: 108,
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),

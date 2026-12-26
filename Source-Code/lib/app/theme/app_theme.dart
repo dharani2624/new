@@ -87,6 +87,7 @@ class AppTheme {
           backgroundColor: primaryNavy,
           foregroundColor: Colors.white,
           elevation: 0,
+          minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -100,6 +101,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryNavy,
+          minimumSize: const Size(0, 48),
           side: const BorderSide(color: primaryNavy),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(

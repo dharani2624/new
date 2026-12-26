@@ -40,6 +40,8 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recentServices = SampleData.services.take(3).toList();
+    final screenWidth = MediaQuery.of(context).size.width;
+    final facilityColumns = screenWidth >= 600 ? 4 : 2;
 
     return Scaffold(
       appBar: AppBar(
@@ -136,11 +138,11 @@ class DashboardScreen extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _facilities.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: facilityColumns,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 1.45,
+              childAspectRatio: 1.25,
             ),
             itemBuilder: (context, index) {
               final (title, subtitle, icon, color) = _facilities[index];
