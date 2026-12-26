@@ -192,6 +192,14 @@ class _UrbaniaDrawer extends StatelessWidget {
             },
           ),
           ListTile(
+            leading: const Icon(Icons.support_agent_outlined),
+            title: const Text('Help & Support'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.help);
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.report_problem_outlined),
             title: const Text('Submit a Grievance'),
             onTap: () {

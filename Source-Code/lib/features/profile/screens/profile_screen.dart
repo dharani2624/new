@@ -348,6 +348,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onTap: () =>
                       Navigator.pushNamed(context, AppRoutes.bookmarks),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.support_agent_outlined,
+                      color: AppTheme.accentTeal),
+                  title: const Text('Help & Support'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.help),
+                ),
                 if (_isLoggedIn) ...[
                   const Divider(height: 1),
                   ListTile(

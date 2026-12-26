@@ -8,6 +8,7 @@ import '../../features/contacts/screens/contacts_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/faq/screens/faq_screen.dart';
 import '../../features/guide/screens/guide_screen.dart';
+import '../../features/help/screens/help_support_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notices/screens/notices_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
@@ -35,6 +36,7 @@ class AppRoutes {
   static const String complaints = '/complaints';
   static const String notices = '/notices';
   static const String contacts = '/contacts';
+  static const String help = '/help';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -70,6 +72,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const NoticesScreen());
       case contacts:
         return MaterialPageRoute(builder: (_) => const ContactsScreen());
+      case help:
+        return MaterialPageRoute(builder: (_) => const HelpSupportScreen());
       case home:
       default:
         return MaterialPageRoute(builder: (_) => const HomeScreen());
