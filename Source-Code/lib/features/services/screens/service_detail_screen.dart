@@ -4,14 +4,53 @@ import '../../checklist/screens/document_checklist_screen.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/data/sample_data.dart';
+import '../../../core/services/bookmark_service.dart';
 
-class ServiceDetailScreen extends StatelessWidget {
+class ServiceDetailScreen extends StatefulWidget {
   final ServiceItem service;
 
   const ServiceDetailScreen({
     super.key,
     required this.service,
   });
+
+  @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  final _bookmarkService = BookmarkService();
+  bool _isBookmarked = false;
+
+  ServiceItem get service => widget.service;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookmark();
+  }
+
+  Future<void> _loadBookmark() async {
+    final ids = await _bookmarkService.getBookmarkedServices();
+    if (!mounted) return;
+    setState(() => _isBookmarked = ids.contains(service.id));
+  }
+
+  Future<void> _toggleBookmark() async {
+    final added = await _bookmarkService.toggleService(service.id);
+    if (!mounted) return;
+    setState(() => _isBookmarked = added);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added
+              ? '${service.title} added to bookmarks.'
+              : '${service.title} removed from bookmarks.',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   Future<void> _openOfficialLink(BuildContext context) async {
     final uri = Uri.parse(service.officialRefUrl);
@@ -29,7 +68,20 @@ class ServiceDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(service.title)),
+      appBar: AppBar(
+        title: Text(service.title),
+        actions: [
+          IconButton(
+            tooltip: _isBookmarked ? 'Remove bookmark' : 'Bookmark service',
+            icon: Icon(
+              _isBookmarked
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+            ),
+            onPressed: _toggleBookmark,
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

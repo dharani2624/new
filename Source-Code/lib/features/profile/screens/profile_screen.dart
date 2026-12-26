@@ -165,6 +165,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.pushNamed(context, AppRoutes.faq),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.bookmark_outline_rounded,
+                      color: AppTheme.primaryNavy),
+                  title: const Text('Saved Bookmarks'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.bookmarks),
+                ),
                 if (_isLoggedIn) ...[
                   const Divider(height: 1),
                   ListTile(

@@ -176,6 +176,14 @@ class _UrbaniaDrawer extends StatelessWidget {
             },
           ),
           ListTile(
+            leading: const Icon(Icons.bookmark_outline_rounded),
+            title: const Text('Saved Bookmarks'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.bookmarks);
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.help_outline_rounded),
             title: const Text('FAQs'),
             onTap: () {
