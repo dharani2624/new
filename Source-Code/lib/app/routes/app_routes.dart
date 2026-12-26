@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
+import '../../features/checklist/screens/document_checklist_screen.dart';
 import '../../features/complaints/screens/complaints_screen.dart';
 import '../../features/contacts/screens/contacts_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
@@ -21,6 +22,7 @@ class AppRoutes {
   static const String home = '/';
   static const String dashboard = '/dashboard';
   static const String services = '/services';
+  static const String checklist = '/checklist';
   static const String guide = '/guide';
   static const String quiz = '/quiz';
   static const String profile = '/profile';
@@ -40,6 +42,10 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const DashboardScreen());
       case services:
         return MaterialPageRoute(builder: (_) => const ServicesScreen());
+      case checklist:
+        return MaterialPageRoute(
+          builder: (_) => const DocumentChecklistScreen(),
+        );
       case guide:
         return MaterialPageRoute(builder: (_) => const GuideScreen());
       case quiz:

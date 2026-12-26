@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../checklist/screens/document_checklist_screen.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/data/sample_data.dart';
@@ -270,6 +271,22 @@ class ServiceDetailScreen extends StatelessWidget {
               onPressed: () => _openOfficialLink(context),
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
               label: const Text('Visit Official Reference Portal'),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DocumentChecklistScreen(
+                    initialServiceId: service.id,
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.checklist_rounded, size: 18),
+              label: const Text('Open Document Checklist'),
             ),
           ),
           const SizedBox(height: 10),

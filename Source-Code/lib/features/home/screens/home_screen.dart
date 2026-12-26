@@ -168,6 +168,14 @@ class _UrbaniaDrawer extends StatelessWidget {
             },
           ),
           ListTile(
+            leading: const Icon(Icons.checklist_rounded),
+            title: const Text('Document Checklist'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.checklist);
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.report_problem_outlined),
             title: const Text('Submit a Grievance'),
             onTap: () {
