@@ -4,10 +4,12 @@ import '../../features/contacts/screens/contacts_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notices/screens/notices_screen.dart';
 import '../../features/services/screens/services_screen.dart';
+import '../../features/splash/screens/splash_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
 
+  static const String splash = '/splash';
   static const String home = '/';
   static const String services = '/services';
   static const String complaints = '/complaints';
@@ -16,6 +18,8 @@ class AppRoutes {
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case splash:
+        return MaterialPageRoute(builder: (_) => const SplashScreen());
       case services:
         return MaterialPageRoute(builder: (_) => const ServicesScreen());
       case complaints:
