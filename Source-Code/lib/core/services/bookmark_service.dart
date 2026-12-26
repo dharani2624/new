@@ -1,42 +1,39 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import '../database/app_database.dart';
 
 class BookmarkService {
-  static const _servicesKey = 'urbania_bookmarked_services';
-  static const _guidesKey = 'urbania_bookmarked_guides';
+  static const _serviceType = 'service';
+  static const _guideType = 'guide';
+  final AppDatabase _db = AppDatabase.instance;
 
   Future<Set<String>> getBookmarkedServices() async {
-    final prefs = await SharedPreferences.getInstance();
-    return (prefs.getStringList(_servicesKey) ?? const []).toSet();
+    final keys = await _db.getBookmarkKeys(_serviceType);
+    return keys.toSet();
   }
 
   Future<Set<String>> getBookmarkedGuides() async {
-    final prefs = await SharedPreferences.getInstance();
-    return (prefs.getStringList(_guidesKey) ?? const []).toSet();
+    final keys = await _db.getBookmarkKeys(_guideType);
+    return keys.toSet();
   }
 
   Future<bool> toggleService(String serviceId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final current = (prefs.getStringList(_servicesKey) ?? const []).toSet();
-    final added = !current.contains(serviceId);
-    if (added) {
-      current.add(serviceId);
+    final exists = await _db.hasBookmark(_serviceType, serviceId);
+    if (exists) {
+      await _db.removeBookmark(_serviceType, serviceId);
+      return false;
     } else {
-      current.remove(serviceId);
+      await _db.addBookmark(_serviceType, serviceId);
+      return true;
     }
-    await prefs.setStringList(_servicesKey, current.toList());
-    return added;
   }
 
   Future<bool> toggleGuide(String guideTitle) async {
-    final prefs = await SharedPreferences.getInstance();
-    final current = (prefs.getStringList(_guidesKey) ?? const []).toSet();
-    final added = !current.contains(guideTitle);
-    if (added) {
-      current.add(guideTitle);
+    final exists = await _db.hasBookmark(_guideType, guideTitle);
+    if (exists) {
+      await _db.removeBookmark(_guideType, guideTitle);
+      return false;
     } else {
-      current.remove(guideTitle);
+      await _db.addBookmark(_guideType, guideTitle);
+      return true;
     }
-    await prefs.setStringList(_guidesKey, current.toList());
-    return added;
   }
 }

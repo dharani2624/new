@@ -1,5 +1,4 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../database/app_database.dart';
 
 class QuizResult {
   final String difficulty;
@@ -16,49 +15,36 @@ class QuizResult {
     required this.dateIso,
   });
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toMap() => {
         'difficulty': difficulty,
         'score': score,
         'total': total,
         'incorrect': incorrect,
-        'dateIso': dateIso,
+        'date_iso': dateIso,
       };
 
-  factory QuizResult.fromJson(Map<String, dynamic> json) => QuizResult(
-        difficulty: json['difficulty'] as String? ?? 'Easy',
-        score: json['score'] as int? ?? 0,
-        total: json['total'] as int? ?? 0,
-        incorrect: json['incorrect'] as int? ?? 0,
-        dateIso: json['dateIso'] as String? ?? '',
+  factory QuizResult.fromMap(Map<String, dynamic> map) => QuizResult(
+        difficulty: map['difficulty'] as String? ?? 'Easy',
+        score: map['score'] as int? ?? 0,
+        total: map['total'] as int? ?? 0,
+        incorrect: map['incorrect'] as int? ?? 0,
+        dateIso: map['date_iso'] as String? ?? '',
       );
 }
 
 class QuizResultService {
-  static const _storageKey = 'urbania_quiz_results';
+  final AppDatabase _db = AppDatabase.instance;
 
   Future<List<QuizResult>> getResults() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getStringList(_storageKey) ?? const [];
-    final results = <QuizResult>[];
-    for (final item in raw) {
-      try {
-        results.add(
-          QuizResult.fromJson(jsonDecode(item) as Map<String, dynamic>),
-        );
-      } catch (_) {}
-    }
-    return results;
+    final rows = await _db.getQuizResults(limit: 20);
+    return rows.map(QuizResult.fromMap).toList();
   }
 
   Future<void> saveResult(QuizResult result) async {
-    final prefs = await SharedPreferences.getInstance();
-    final existing = prefs.getStringList(_storageKey) ?? const [];
-    final updated = [jsonEncode(result.toJson()), ...existing].take(20).toList();
-    await prefs.setStringList(_storageKey, updated);
+    await _db.insertQuizResult(result.toMap());
   }
 
   Future<void> clearResults() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_storageKey);
+    await _db.deleteAllQuizResults();
   }
 }
