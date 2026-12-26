@@ -160,6 +160,14 @@ class _UrbaniaDrawer extends StatelessWidget {
           ),
           const Divider(),
           ListTile(
+            leading: const Icon(Icons.dashboard_outlined),
+            title: const Text('My Dashboard'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.dashboard);
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.report_problem_outlined),
             title: const Text('Submit a Grievance'),
             onTap: () {

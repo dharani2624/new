@@ -3,6 +3,7 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/complaints/screens/complaints_screen.dart';
 import '../../features/contacts/screens/contacts_screen.dart';
+import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/guide/screens/guide_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notices/screens/notices_screen.dart';
@@ -18,6 +19,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String home = '/';
+  static const String dashboard = '/dashboard';
   static const String services = '/services';
   static const String guide = '/guide';
   static const String quiz = '/quiz';
@@ -34,6 +36,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const LoginScreen());
       case register:
         return MaterialPageRoute(builder: (_) => const RegisterScreen());
+      case dashboard:
+        return MaterialPageRoute(builder: (_) => const DashboardScreen());
       case services:
         return MaterialPageRoute(builder: (_) => const ServicesScreen());
       case guide:

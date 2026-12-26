@@ -116,6 +116,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(height: 1),
                 ],
                 ListTile(
+                  leading: const Icon(Icons.dashboard_outlined,
+                      color: AppTheme.primaryNavy),
+                  title: const Text('My Dashboard'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.dashboard),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.person_add_alt_1_outlined,
                       color: AppTheme.primaryNavy),
                   title: const Text('Register New Account'),
