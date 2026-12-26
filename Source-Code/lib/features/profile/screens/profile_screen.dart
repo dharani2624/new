@@ -16,6 +16,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   RegisteredUser? _user;
   bool _isLoggedIn = false;
 
+  static final _emailRegex = RegExp(r'^[\w\.-]+@([\w-]+\.)+[\w-]{2,4}$');
+  static final _mobileRegex = RegExp(r'^\d{10}$');
+
   @override
   void initState() {
     super.initState();
@@ -24,19 +27,148 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadAccount() async {
     final loggedIn = await _authService.isLoggedIn();
-    final user = loggedIn ? await _authService.getRegisteredUser() : null;
+    final user = await _authService.getRegisteredUser();
     if (!mounted) return;
     setState(() {
       _isLoggedIn = loggedIn;
-      _user = user;
+      _user = loggedIn ? user : null;
     });
   }
 
-  Future<void> _logout() async {
+  Future<void> _showEditProfileDialog() async {
+    final nameCtrl = TextEditingController(text: _user?.fullName ?? '');
+    final emailCtrl = TextEditingController(text: _user?.email ?? '');
+    final mobileCtrl = TextEditingController(text: _user?.mobileNumber ?? '');
+    final formKey = GlobalKey<FormState>();
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Update Profile Details'),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: nameCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Full Name',
+                    prefixIcon: Icon(Icons.person_outline),
+                  ),
+                  validator: (v) {
+                    final val = (v ?? '').trim();
+                    if (val.isEmpty) return 'Enter your full name';
+                    if (val.length < 2) return 'Minimum 2 characters';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email Address',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: (v) {
+                    final val = (v ?? '').trim();
+                    if (val.isEmpty || !_emailRegex.hasMatch(val)) {
+                      return 'Enter a valid email address';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: mobileCtrl,
+                  keyboardType: TextInputType.phone,
+                  maxLength: 10,
+                  decoration: const InputDecoration(
+                    labelText: 'Mobile Number',
+                    prefixIcon: Icon(Icons.phone_outlined),
+                    counterText: '',
+                  ),
+                  validator: (v) {
+                    final val = (v ?? '').trim();
+                    if (val.isEmpty || !_mobileRegex.hasMatch(val)) {
+                      return 'Enter a valid 10-digit number';
+                    }
+                    return null;
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (!formKey.currentState!.validate()) return;
+              await _authService.updateProfile(
+                fullName: nameCtrl.text,
+                email: emailCtrl.text,
+                mobileNumber: mobileCtrl.text,
+              );
+              if (ctx.mounted) Navigator.pop(ctx, true);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    nameCtrl.dispose();
+    emailCtrl.dispose();
+    mobileCtrl.dispose();
+
+    if (saved == true) {
+      await _loadAccount();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile details updated successfully.'),
+          backgroundColor: AppTheme.accentTeal,
+        ),
+      );
+    }
+  }
+
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Logout'),
+        content: const Text(
+          'Are you sure you want to securely log out of your Urbania account?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.emergencyRed,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
     await _authService.logout();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('You have been logged out.')),
+      const SnackBar(content: Text('You have been logged out securely.')),
     );
     Navigator.pushNamedAndRemoveUntil(
       context,
@@ -50,53 +182,95 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final displayName = _user?.fullName.isNotEmpty == true
         ? _user!.fullName
         : 'Urbania Citizen';
-    final subtitle = _user?.email.isNotEmpty == true
+    final email = _user?.email.isNotEmpty == true
         ? _user!.email
-        : 'Ward 5 • ${AppConstants.domain}';
+        : 'Not signed in';
+    final mobile = _user?.mobileNumber.isNotEmpty == true
+        ? _user!.mobileNumber
+        : 'Not provided';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Citizen Profile')),
+      appBar: AppBar(
+        title: const Text('Citizen Profile'),
+        actions: [
+          if (_isLoggedIn)
+            IconButton(
+              tooltip: 'Edit Profile',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: _showEditProfileDialog,
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Row(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: AppTheme.primaryNavy.withOpacity(0.1),
-                    child: const Icon(
-                      Icons.person_outline,
-                      size: 32,
-                      color: AppTheme.primaryNavy,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          displayName,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
-                          ),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: AppTheme.primaryNavy.withOpacity(0.1),
+                        child: const Icon(
+                          Icons.person_outline,
+                          size: 32,
+                          color: AppTheme.primaryNavy,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            color: AppTheme.textSecondary,
-                          ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              displayName,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              email,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 16),
+                  const Divider(height: 1),
+                  const SizedBox(height: 12),
+                  _ProfileInfoRow(
+                    icon: Icons.email_outlined,
+                    label: 'Email',
+                    value: email,
+                  ),
+                  const SizedBox(height: 8),
+                  _ProfileInfoRow(
+                    icon: Icons.phone_outlined,
+                    label: 'Mobile',
+                    value: mobile,
+                  ),
+                  if (_isLoggedIn) ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _showEditProfileDialog,
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Update Details'),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -183,7 +357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Logout',
                       style: TextStyle(color: AppTheme.emergencyRed),
                     ),
-                    onTap: _logout,
+                    onTap: _confirmLogout,
                   ),
                 ],
               ],
@@ -198,6 +372,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ProfileInfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _ProfileInfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: AppTheme.civicBlue),
+        const SizedBox(width: 10),
+        Text(
+          '$label: ',
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(color: AppTheme.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }

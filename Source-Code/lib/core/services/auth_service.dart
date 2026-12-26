@@ -116,4 +116,20 @@ class AuthService {
     await prefs.setString(_userKey, jsonEncode(updated.toJson()));
     return true;
   }
+
+  Future<void> updateProfile({
+    required String fullName,
+    required String email,
+    required String mobileNumber,
+  }) async {
+    final existing = await getRegisteredUser();
+    final prefs = await SharedPreferences.getInstance();
+    final updated = RegisteredUser(
+      fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      mobileNumber: mobileNumber.trim(),
+      passwordHash: existing?.passwordHash ?? '',
+    );
+    await prefs.setString(_userKey, jsonEncode(updated.toJson()));
+  }
 }
