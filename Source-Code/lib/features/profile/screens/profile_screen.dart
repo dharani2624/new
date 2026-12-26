@@ -157,6 +157,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.pushNamed(context, AppRoutes.contacts),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.help_outline_rounded,
+                      color: AppTheme.civicBlue),
+                  title: const Text('Frequently Asked Questions'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.faq),
+                ),
                 if (_isLoggedIn) ...[
                   const Divider(height: 1),
                   ListTile(

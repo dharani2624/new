@@ -5,6 +5,7 @@ import '../../features/checklist/screens/document_checklist_screen.dart';
 import '../../features/complaints/screens/complaints_screen.dart';
 import '../../features/contacts/screens/contacts_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
+import '../../features/faq/screens/faq_screen.dart';
 import '../../features/guide/screens/guide_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notices/screens/notices_screen.dart';
@@ -25,6 +26,7 @@ class AppRoutes {
   static const String dashboard = '/dashboard';
   static const String services = '/services';
   static const String checklist = '/checklist';
+  static const String faq = '/faq';
   static const String guide = '/guide';
   static const String quiz = '/quiz';
   static const String profile = '/profile';
@@ -50,6 +52,8 @@ class AppRoutes {
         return MaterialPageRoute(
           builder: (_) => const DocumentChecklistScreen(),
         );
+      case faq:
+        return MaterialPageRoute(builder: (_) => const FaqScreen());
       case guide:
         return MaterialPageRoute(builder: (_) => const GuideScreen());
       case quiz:
