@@ -254,6 +254,11 @@ class _DashboardTabState extends State<_DashboardTab> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.search),
+          ),
+          IconButton(
             tooltip: 'Public Notices',
             icon: const Icon(Icons.notifications_outlined),
             onPressed: widget.onViewNotices,

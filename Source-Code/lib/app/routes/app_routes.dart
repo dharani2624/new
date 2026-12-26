@@ -10,6 +10,7 @@ import '../../features/home/screens/home_screen.dart';
 import '../../features/notices/screens/notices_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/quiz/screens/quiz_screen.dart';
+import '../../features/search/screens/search_screen.dart';
 import '../../features/services/screens/services_screen.dart';
 import '../../features/splash/screens/splash_screen.dart';
 
@@ -20,6 +21,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String home = '/';
+  static const String search = '/search';
   static const String dashboard = '/dashboard';
   static const String services = '/services';
   static const String checklist = '/checklist';
@@ -38,6 +40,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const LoginScreen());
       case register:
         return MaterialPageRoute(builder: (_) => const RegisterScreen());
+      case search:
+        return MaterialPageRoute(builder: (_) => const SearchScreen());
       case dashboard:
         return MaterialPageRoute(builder: (_) => const DashboardScreen());
       case services:
