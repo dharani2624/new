@@ -6,8 +6,9 @@ import '../../../core/data/sample_data.dart';
 import '../../../shared/widgets/notice_card.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/service_card.dart';
-import '../../contacts/screens/contacts_screen.dart';
-import '../../notices/screens/notices_screen.dart';
+import '../../guide/screens/guide_screen.dart';
+import '../../profile/screens/profile_screen.dart';
+import '../../quiz/screens/quiz_screen.dart';
 import '../../services/screens/services_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -29,15 +30,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final pages = [
       _DashboardTab(
         onViewServices: () => _onTabSelected(1),
-        onViewNotices: () => _onTabSelected(2),
-        onViewContacts: () => _onTabSelected(3),
+        onViewNotices: () => Navigator.pushNamed(context, AppRoutes.notices),
+        onViewContacts: () => Navigator.pushNamed(context, AppRoutes.contacts),
       ),
       const ServicesScreen(),
-      const NoticesScreen(),
-      const ContactsScreen(),
+      const GuideScreen(),
+      const QuizScreen(),
+      const ProfileScreen(),
     ];
 
     return Scaffold(
+      drawer: _UrbaniaDrawer(
+        currentIndex: _selectedIndex,
+        onSelectTab: (index) {
+          Navigator.pop(context);
+          _onTabSelected(index);
+        },
+      ),
       body: pages[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
@@ -54,14 +63,125 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Services',
           ),
           NavigationDestination(
-            icon: Icon(Icons.campaign_outlined),
-            selectedIcon: Icon(Icons.campaign),
-            label: 'Notices',
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'Guide',
           ),
           NavigationDestination(
-            icon: Icon(Icons.call_outlined),
-            selectedIcon: Icon(Icons.call),
-            label: 'Contacts',
+            icon: Icon(Icons.quiz_outlined),
+            selectedIcon: Icon(Icons.quiz),
+            label: 'Quiz',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UrbaniaDrawer extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onSelectTab;
+
+  const _UrbaniaDrawer({
+    required this.currentIndex,
+    required this.onSelectTab,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          const DrawerHeader(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppTheme.primaryNavy, AppTheme.civicBlue],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Icon(Icons.location_city_rounded,
+                    color: Colors.white, size: 36),
+                SizedBox(height: 10),
+                Text(
+                  AppConstants.appName,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  AppConstants.appTagline,
+                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.home_outlined),
+            title: const Text('Home'),
+            selected: currentIndex == 0,
+            onTap: () => onSelectTab(0),
+          ),
+          ListTile(
+            leading: const Icon(Icons.grid_view_outlined),
+            title: const Text('Services'),
+            selected: currentIndex == 1,
+            onTap: () => onSelectTab(1),
+          ),
+          ListTile(
+            leading: const Icon(Icons.menu_book_outlined),
+            title: const Text('Guide'),
+            selected: currentIndex == 2,
+            onTap: () => onSelectTab(2),
+          ),
+          ListTile(
+            leading: const Icon(Icons.quiz_outlined),
+            title: const Text('Quiz'),
+            selected: currentIndex == 3,
+            onTap: () => onSelectTab(3),
+          ),
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: const Text('Profile'),
+            selected: currentIndex == 4,
+            onTap: () => onSelectTab(4),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.report_problem_outlined),
+            title: const Text('Submit a Grievance'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.complaints);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.campaign_outlined),
+            title: const Text('Public Notices'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.notices);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.call_outlined),
+            title: const Text('Helplines & Contacts'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.contacts);
+            },
           ),
         ],
       ),

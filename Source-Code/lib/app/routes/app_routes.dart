@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../features/complaints/screens/complaints_screen.dart';
 import '../../features/contacts/screens/contacts_screen.dart';
+import '../../features/guide/screens/guide_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notices/screens/notices_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/quiz/screens/quiz_screen.dart';
 import '../../features/services/screens/services_screen.dart';
 import '../../features/splash/screens/splash_screen.dart';
 
@@ -12,6 +15,9 @@ class AppRoutes {
   static const String splash = '/splash';
   static const String home = '/';
   static const String services = '/services';
+  static const String guide = '/guide';
+  static const String quiz = '/quiz';
+  static const String profile = '/profile';
   static const String complaints = '/complaints';
   static const String notices = '/notices';
   static const String contacts = '/contacts';
@@ -22,6 +28,12 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const SplashScreen());
       case services:
         return MaterialPageRoute(builder: (_) => const ServicesScreen());
+      case guide:
+        return MaterialPageRoute(builder: (_) => const GuideScreen());
+      case quiz:
+        return MaterialPageRoute(builder: (_) => const QuizScreen());
+      case profile:
+        return MaterialPageRoute(builder: (_) => const ProfileScreen());
       case complaints:
         return MaterialPageRoute(builder: (_) => const ComplaintsScreen());
       case notices:
