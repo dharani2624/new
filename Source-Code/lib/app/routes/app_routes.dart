@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/complaints/screens/complaints_screen.dart';
 import '../../features/contacts/screens/contacts_screen.dart';
@@ -14,6 +15,7 @@ class AppRoutes {
   AppRoutes._();
 
   static const String splash = '/splash';
+  static const String login = '/login';
   static const String register = '/register';
   static const String home = '/';
   static const String services = '/services';
@@ -28,6 +30,8 @@ class AppRoutes {
     switch (settings.name) {
       case splash:
         return MaterialPageRoute(builder: (_) => const SplashScreen());
+      case login:
+        return MaterialPageRoute(builder: (_) => const LoginScreen());
       case register:
         return MaterialPageRoute(builder: (_) => const RegisterScreen());
       case services:

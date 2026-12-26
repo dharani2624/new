@@ -2,12 +2,58 @@ import 'package:flutter/material.dart';
 import '../../../app/constants/app_constants.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/services/auth_service.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _authService = AuthService();
+  RegisteredUser? _user;
+  bool _isLoggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAccount();
+  }
+
+  Future<void> _loadAccount() async {
+    final loggedIn = await _authService.isLoggedIn();
+    final user = loggedIn ? await _authService.getRegisteredUser() : null;
+    if (!mounted) return;
+    setState(() {
+      _isLoggedIn = loggedIn;
+      _user = user;
+    });
+  }
+
+  Future<void> _logout() async {
+    await _authService.logout();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('You have been logged out.')),
+    );
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.login,
+      (route) => false,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final displayName = _user?.fullName.isNotEmpty == true
+        ? _user!.fullName
+        : 'Urbania Citizen';
+    final subtitle = _user?.email.isNotEmpty == true
+        ? _user!.email
+        : 'Ward 5 • ${AppConstants.domain}';
+
     return Scaffold(
       appBar: AppBar(title: const Text('Citizen Profile')),
       body: ListView(
@@ -28,22 +74,22 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Urbania Citizen',
-                          style: TextStyle(
+                          displayName,
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'Ward 5 • ${AppConstants.domain}',
-                          style: TextStyle(
+                          subtitle,
+                          style: const TextStyle(
                             fontSize: 13.5,
                             color: AppTheme.textSecondary,
                           ),
@@ -59,6 +105,16 @@ class ProfileScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
+                if (!_isLoggedIn) ...[
+                  ListTile(
+                    leading: const Icon(Icons.login_rounded,
+                        color: AppTheme.primaryNavy),
+                    title: const Text('Sign In'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.login),
+                  ),
+                  const Divider(height: 1),
+                ],
                 ListTile(
                   leading: const Icon(Icons.person_add_alt_1_outlined,
                       color: AppTheme.primaryNavy),
@@ -92,6 +148,18 @@ class ProfileScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.pushNamed(context, AppRoutes.contacts),
                 ),
+                if (_isLoggedIn) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.logout_rounded,
+                        color: AppTheme.emergencyRed),
+                    title: const Text(
+                      'Logout',
+                      style: TextStyle(color: AppTheme.emergencyRed),
+                    ),
+                    onTap: _logout,
+                  ),
+                ],
               ],
             ),
           ),

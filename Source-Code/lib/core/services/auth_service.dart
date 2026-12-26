@@ -31,6 +31,7 @@ class RegisteredUser {
 
 class AuthService {
   static const _userKey = 'urbania_registered_user';
+  static const _sessionKey = 'urbania_is_logged_in';
   static const _salt = 'urbania_civic_salt_v1';
 
   /// Simple deterministic salted hash so plaintext passwords are never stored.
@@ -58,6 +59,7 @@ class AuthService {
       passwordHash: hashPassword(password),
     );
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
+    await prefs.setBool(_sessionKey, true);
   }
 
   Future<RegisteredUser?> getRegisteredUser() async {
@@ -69,5 +71,49 @@ class AuthService {
     } catch (_) {
       return null;
     }
+  }
+
+  Future<bool> login({
+    required String email,
+    required String password,
+  }) async {
+    final user = await getRegisteredUser();
+    if (user == null) return false;
+    final matchesEmail = user.email == email.trim().toLowerCase();
+    final matchesPassword = user.passwordHash == hashPassword(password);
+    if (!matchesEmail || !matchesPassword) return false;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_sessionKey, true);
+    return true;
+  }
+
+  Future<void> logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_sessionKey, false);
+  }
+
+  Future<bool> isLoggedIn() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_sessionKey) ?? false;
+  }
+
+  Future<bool> resetPassword({
+    required String email,
+    required String newPassword,
+  }) async {
+    final user = await getRegisteredUser();
+    if (user == null) return false;
+    if (user.email != email.trim().toLowerCase()) return false;
+
+    final prefs = await SharedPreferences.getInstance();
+    final updated = RegisteredUser(
+      fullName: user.fullName,
+      email: user.email,
+      mobileNumber: user.mobileNumber,
+      passwordHash: hashPassword(newPassword),
+    );
+    await prefs.setString(_userKey, jsonEncode(updated.toJson()));
+    return true;
   }
 }
