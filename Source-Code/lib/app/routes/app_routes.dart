@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../features/complaints/screens/complaints_screen.dart';
+import '../../features/contacts/screens/contacts_screen.dart';
 import '../../features/home/screens/home_screen.dart';
+import '../../features/notices/screens/notices_screen.dart';
+import '../../features/services/screens/services_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -12,6 +16,14 @@ class AppRoutes {
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case services:
+        return MaterialPageRoute(builder: (_) => const ServicesScreen());
+      case complaints:
+        return MaterialPageRoute(builder: (_) => const ComplaintsScreen());
+      case notices:
+        return MaterialPageRoute(builder: (_) => const NoticesScreen());
+      case contacts:
+        return MaterialPageRoute(builder: (_) => const ContactsScreen());
       case home:
       default:
         return MaterialPageRoute(builder: (_) => const HomeScreen());
